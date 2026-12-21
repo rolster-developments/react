@@ -1,6 +1,6 @@
 {
   "name": "@rolster/react",
-  "version": "19.2.1",
+  "version": "19.3.0",
   "type": "module",
   "description": "Package containing generic hooks and utilities for React projects.",
   "license": "MIT",
@@ -43,7 +43,7 @@
     "@rolster/commons": "^4.3.0",
     "@rolster/dates": "^4.2.0",
     "@rolster/invertly": "^4.4.0",
-    "react": "^19.2.0"
+    "react": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -51,18 +51,18 @@
     "@rolster/types": "^1.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^4.2.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.7.0",
     "eslint-plugin-perfectionist": "^5.10.0",
     "eslint-plugin-simple-import-sort": "^13.0.0",
     "jsdom": "^27.0.0",
     "prettier": "^3.8.1",
-    "react-dom": "^19.2.0",
+    "react-dom": "^19.3.1",
     "rimraf": "^6.1.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.64.0",
-    "vite": "^6.4.1",
-    "vitest": "^5.0.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",
@@ -81,6 +81,7 @@
     "node": ">=24"
   },
   "allowScripts": {
-    "esbuild": false
+    "esbuild": false,
+    "fsevents": false
   }
 }

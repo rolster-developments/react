@@ -38,6 +38,53 @@ function Profile({ userId }: { userId: string }) {
 }
 ```
 
+### useAssets
+
+Loads stylesheets and fonts at runtime and returns an `AssetsState` (a
+`SealedPartial` from `@rolster/commons`) with four branches: `idle`, `loading`,
+`loaded` and `failed`, the last one carrying the error. Passing `undefined` or
+`null` keeps it `idle` and injects nothing, so the assets of a tenant can be
+resolved once its configuration arrives.
+
+| Option        | Description                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stylesheets` | URLs, or `{ href }` objects, injected as `<link rel="stylesheet">` at the end of the `head`.                                                                                                |
+| `fonts`       | `{ family, source, descriptors? }` registered in `document.fonts`. A plain URL as `source` is wrapped in `url('...')`; a value that already contains `url(` or `local(` is used as written. |
+
+Fonts are loaded explicitly, so `loaded` guarantees that they are ready to
+paint and the text does not reflow. Every asset is removed when the component
+unmounts or the assets change, which returns the page to the stylesheet bundled
+in the application without reloading it.
+
+A stylesheet that fails leaves the state in `failed` and retires every asset
+already injected, so a theme is never applied halfway. A font that fails does
+not block: the state is still `loaded` and the fallback font applies.
+
+The assets are compared by content and not by identity, so an object built
+inline on every render does not load them again.
+
+```tsx
+import { Assets, useAssets } from '@rolster/react';
+
+function Store({ store }: { store: Store }) {
+  const state = useAssets(store.theme);
+
+  return state.is('loading') ? <Skeleton /> : <Catalog store={store} />;
+}
+
+const theme: Assets = {
+  fonts: [{ family: 'Pacifico', source: '/fonts/pacifico.woff2' }],
+  stylesheets: ['https://cdn.rolster.co/themes/burger-house.css']
+};
+```
+
+```tsx
+state.when({
+  failed: (error) => <ThemeFailure error={error} />,
+  loaded: () => <Catalog store={store} />
+});
+```
+
 ### useScreenDisplay
 
 Tracks whether the viewport is `mobile` or `web` and returns a `ScreenDisplayState` (a `SealedPartial` from `@rolster/commons`). The state instance only changes when the viewport crosses the breakpoint, so it is safe to use as a dependency. Default breakpoint is `640px`, exported as the constant `SCREEN_DISPLAY_BREAKPOINT`.
@@ -266,6 +313,22 @@ store.reset(); // on logout
 ```
 
 ## Helpers
+
+### loadStylesheet, loadFont, loadAssets and destroyAssets
+
+The functions behind `useAssets`, usable outside React. `loadStylesheet` and
+`loadFont` resolve with an `AssetLoad`, an object with a `destroy()` that
+retires the asset. `loadAssets` loads an `Assets` object and rejects when a
+stylesheet fails, after retiring everything it had injected; `destroyAssets`
+retires a list of loads.
+
+```ts
+import { destroyAssets, loadAssets } from '@rolster/react';
+
+const loads = await loadAssets({ stylesheets: ['/theme.css'] });
+
+destroyAssets(loads);
+```
 
 ### scrollToPosition
 

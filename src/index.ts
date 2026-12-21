@@ -1,4 +1,6 @@
+export * from './helpers/assets';
 export * from './helpers/scroll';
+export * from './hooks/useAssets';
 export * from './hooks/useCatalogNavigation';
 export * from './hooks/useElapsedTime';
 export * from './hooks/usePaginationNavigation';
